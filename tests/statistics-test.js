@@ -1,0 +1,116 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+
+class Element {
+	constructor() {
+		this.hidden = true;
+		this.textContent = '';
+		this.children = [];
+	}
+	append(...children) { this.children.push(...children); }
+	replaceChildren(fragment) { this.children = fragment.children; }
+}
+
+function widget() {
+	const form = new Element();
+	form.elements = { start: { value: '2024-01' }, end: { value: '2024-02' } };
+	form.checkValidity = () => true;
+	form.addEventListener = (name, callback) => { form.submit = callback; };
+	const status = new Element();
+	const error = new Element();
+	const chart = new Element();
+	chart.querySelector = () => ({});
+	const body = new Element();
+	body.rows = [{ cells: [{ textContent: '2024-01' }, { textContent: '2' }] }];
+	const elements = {
+		'.onzeserver-stats__form': form,
+		'.onzeserver-stats__status': status,
+		'.onzeserver-stats__chart-error': error,
+		'.onzeserver-stats__chart': chart,
+		'tbody': body
+	};
+	return { form, status, error, chart, body, querySelector: (selector) => elements[selector] };
+}
+
+function run(widgets, chart, fetch) {
+	const document = {
+		querySelectorAll: () => widgets,
+		createDocumentFragment: () => new Element(),
+		createElement: () => new Element()
+	};
+	vm.runInNewContext(fs.readFileSync(__dirname + '/../assets/statistics.js', 'utf8'), {
+		document, window: { Chart: chart }, fetch, URLSearchParams, console,
+		onzeserverStats: {
+			ajaxUrl: '/ajax', loading: 'loading', requestError: 'request error',
+			invalidRange: 'invalid range', chartUnavailable: 'chart unavailable', chartLabel: 'new players'
+		}
+	});
+}
+
+async function main() {
+	const first = widget();
+	const second = widget();
+	let calls = 0;
+	const requests = [];
+	const fetch = async (url, options) => {
+		calls++;
+		requests.push(options.body);
+		return { ok: true, json: async () => ({ success: true, data: { months: [
+			{ month: '2024-02', count: 0 }, { month: '2024-03', count: 3 }
+		] } }) };
+	};
+	run([first, second], undefined, fetch);
+	assert.equal(first.error.textContent, 'chart unavailable');
+	assert.equal(first.form.hidden, false);
+	first.form.elements.start.value = '2024-03';
+	first.form.elements.end.value = '2024-02';
+	await first.form.submit({ preventDefault() {} });
+	assert.equal(first.status.textContent, 'invalid range');
+	assert.equal(calls, 0);
+	first.form.elements.start.value = '2024-02';
+	first.form.elements.end.value = '2024-03';
+	await first.form.submit({ preventDefault() {} });
+	assert.equal(calls, 1);
+	assert.equal(requests[0].get('action'), 'onzeserver_new_players');
+	assert.equal(requests[0].get('start'), '2024-02');
+	assert.equal(first.body.children[0].children[1].textContent, '0');
+	assert.equal(first.body.children[1].children[1].textContent, '3');
+	assert.equal(second.body.children.length, 0, 'Another shortcode must remain unchanged');
+	assert.equal(first.status.textContent, '');
+
+	const third = widget();
+	let created;
+	class Chart {
+		constructor(canvas, options) { created = this; this.data = options.data; }
+		update() { this.updated = true; }
+	}
+	run([third], Chart, fetch);
+	assert.equal(third.chart.hidden, false);
+	await third.form.submit({ preventDefault() {} });
+	assert.equal(created.updated, true);
+	assert.equal(created.data.datasets[0].data[1], 3);
+
+	const racing = widget();
+	const pending = [];
+	run([racing], undefined, () => new Promise((resolve) => pending.push(resolve)));
+	const previous = racing.form.submit({ preventDefault() {} });
+	const latest = racing.form.submit({ preventDefault() {} });
+	pending[1]({ ok: true, json: async () => ({ success: true, data: { months: [{ month: '2024-03', count: 3 }] } }) });
+	await latest;
+	pending[0]({ ok: true, json: async () => ({ success: true, data: { months: [{ month: '2024-02', count: 2 }] } }) });
+	await previous;
+	assert.equal(racing.body.children[0].children[0].textContent, '2024-03', 'An older response must not overwrite the latest result');
+
+	const failed = widget();
+	run([failed], undefined, async () => { throw new Error('network error'); });
+	await failed.form.submit({ preventDefault() {} });
+	assert.equal(failed.status.textContent, 'request error');
+	assert.equal(failed.body.children.length, 0, 'A failed request must not replace the table');
+
+	console.log('JavaScript statistics tests passed.');
+}
+
+main().catch((error) => { console.error(error); process.exitCode = 1; });

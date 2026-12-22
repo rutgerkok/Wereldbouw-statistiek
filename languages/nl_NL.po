@@ -1,0 +1,80 @@
+# POT file for Onzeserver-Statistiek
+msgid ""
+msgstr ""
+"Project-Id-Version: Onzeserver-Statistiek\n"
+"POT-Creation-Date: 2026-12-22 21:19+0100\n"
+"PO-Revision-Date: \n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: nl_NL\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Textdomain-Support: yesX-Generator: Poedit 1.6.4\n"
+"X-Poedit-SourceCharset: UTF-8\n"
+"X-Poedit-KeywordsList: "
+"__;_e;esc_html_e;esc_html_x:1,2c;esc_html__;esc_attr_e;esc_attr_x:1,2c;esc_attr__;_ex:1,2c;_nx:4c,1,2;_nx_noop:4c,1,2;_x:1,2c;_n:1,2;_n_noop:1,2;__ngettext:1,2;__ngettext_noop:1,2;_c,_nc:4c,1,2\n"
+"X-Poedit-Basepath: ..\n"
+"X-Poedit-Bookmarks: \n"
+"X-Generator: Poedit 3.9\n"
+"X-Poedit-SearchPath-0: .\n"
+
+#: includes/player-statistics.php:18 includes/player-statistics.php:35
+#: onzeserver-statistiek.php:46 onzeserver-statistiek.php:54
+#: onzeserver-statistiek.php:98 onzeserver-statistiek.php:106
+msgid "Statistics are currently unavailable."
+msgstr "Geen statistieken beschikbaar."
+
+#: includes/player-statistics.php:53 onzeserver-statistiek.php:35
+#: onzeserver-statistiek.php:93
+msgid "Choose a valid start month and end month."
+msgstr "Kies een geldige start- en eindmaand."
+
+#: onzeserver-statistiek.php:33
+msgid "Loading statistics…"
+msgstr "Statistieken laden..."
+
+#: onzeserver-statistiek.php:34
+msgid "Statistics could not be loaded. Please try again."
+msgstr "Statistieken konden niet geladen worden. Probeer het opnieuw."
+
+#: onzeserver-statistiek.php:36
+msgid "The chart could not be loaded."
+msgstr "De grafiek kon niet geladen worden."
+
+#: onzeserver-statistiek.php:37 onzeserver-statistiek.php:77
+msgid "New players"
+msgstr "Nieuwe spelers"
+
+#: onzeserver-statistiek.php:49
+msgid "No players have been recorded yet."
+msgstr "Nog geen spelers gevonden."
+
+#: onzeserver-statistiek.php:65
+msgid "From month"
+msgstr "Vanaf maand"
+
+#: onzeserver-statistiek.php:67
+msgid "To month"
+msgstr "T/m maand"
+
+#: onzeserver-statistiek.php:69
+msgid "Show statistics"
+msgstr "Statistieken toenen"
+
+#: onzeserver-statistiek.php:73
+msgid "JavaScript is required to display the chart."
+msgstr "JavaScript is vereist om de grafiek weer te geven."
+
+#: onzeserver-statistiek.php:76
+msgid "New players per month"
+msgstr "Nieuwe spelers per maand"
+
+#: onzeserver-statistiek.php:77
+msgid "Month"
+msgstr "Maand"
+
+#: onzeserver-statistiek.php:101
+msgid "The selected months are outside the available range."
+msgstr "De geselecteerde maanden vallen buiten het beschikbare bereik."
