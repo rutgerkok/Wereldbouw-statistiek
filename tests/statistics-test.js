@@ -16,7 +16,8 @@ class Element {
 
 function widget() {
 	const form = new Element();
-	form.elements = { start: { value: '2024-01' }, end: { value: '2024-02' } };
+	form.elements = { start: { value: '2024' }, end: { value: '2024' } };
+	form.dataset = { minMonth: '2023-12', maxMonth: '2026-03' };
 	form.checkValidity = () => true;
 	form.addEventListener = (name, callback) => { form.submit = callback; };
 	const status = new Element();
@@ -65,21 +66,28 @@ async function main() {
 	run([first, second], undefined, fetch);
 	assert.equal(first.error.textContent, 'chart unavailable');
 	assert.equal(first.form.hidden, false);
-	first.form.elements.start.value = '2024-03';
-	first.form.elements.end.value = '2024-02';
+	first.form.elements.start.value = '2025';
+	first.form.elements.end.value = '2024';
 	await first.form.submit({ preventDefault() {} });
 	assert.equal(first.status.textContent, 'invalid range');
 	assert.equal(calls, 0);
-	first.form.elements.start.value = '2024-02';
-	first.form.elements.end.value = '2024-03';
+	first.form.elements.start.value = '2023';
+	first.form.elements.end.value = '2026';
 	await first.form.submit({ preventDefault() {} });
 	assert.equal(calls, 1);
 	assert.equal(requests[0].get('action'), 'onzeserver_new_players');
-	assert.equal(requests[0].get('start'), '2024-02');
+	assert.equal(requests[0].get('start'), '2023-12');
+	assert.equal(requests[0].get('end'), '2026-03');
 	assert.equal(first.body.children[0].children[1].textContent, '0');
 	assert.equal(first.body.children[1].children[1].textContent, '3');
 	assert.equal(second.body.children.length, 0, 'Another shortcode must remain unchanged');
 	assert.equal(first.status.textContent, '');
+
+	first.form.elements.start.value = '2024';
+	first.form.elements.end.value = '2025';
+	await first.form.submit({ preventDefault() {} });
+	assert.equal(requests[1].get('start'), '2024-01');
+	assert.equal(requests[1].get('end'), '2025-12');
 
 	const third = widget();
 	let created;

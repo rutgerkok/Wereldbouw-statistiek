@@ -72,13 +72,15 @@
 		form.hidden = false;
 		form.addEventListener('submit', async (event) => {
 			event.preventDefault();
-			const start = form.elements.start.value;
-			const end = form.elements.end.value;
+			const startYear = form.elements.start.value;
+			const endYear = form.elements.end.value;
 			const currentRequest = ++requestNumber;
-			if (!form.checkValidity() || !start || !end || start > end) {
+			if (!form.checkValidity() || !/^\d{4}$/.test(startYear) || !/^\d{4}$/.test(endYear) || startYear > endYear) {
 				status.textContent = onzeserverStats.invalidRange;
 				return;
 			}
+			const start = startYear + '-01' < form.dataset.minMonth ? form.dataset.minMonth : startYear + '-01';
+			const end = endYear + '-12' > form.dataset.maxMonth ? form.dataset.maxMonth : endYear + '-12';
 			status.textContent = onzeserverStats.loading;
 			try {
 				const response = await fetch(onzeserverStats.ajaxUrl, {

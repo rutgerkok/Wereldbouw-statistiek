@@ -1,9 +1,9 @@
-# POT file for Onzeserver-Statistiek
+# POT file for onzeserver-statistiek
 #, fuzzy
 msgid ""
 msgstr ""
 "Project-Id-Version: "
-"Onzeserver-Statistiek\n"
+"onzeserver-statistiek\n"
 "POT-Creation-Date: "
 "2026-12-22 21:08+0100\n"
 "PO-Revision-Date: \n"
@@ -52,6 +52,9 @@ msgid ""
 "month and end month."
 msgstr ""
 
+msgid "Choose a valid start year and end year."
+msgstr ""
+
 #: onzeserver-statistiek.php:28
 msgid "Loading statistics…"
 msgstr ""
@@ -84,12 +87,10 @@ msgid ""
 "recorded yet."
 msgstr ""
 
-#: onzeserver-statistiek.php:60
-msgid "From month"
+msgid "From year"
 msgstr ""
 
-#: onzeserver-statistiek.php:62
-msgid "To month"
+msgid "To year"
 msgstr ""
 
 #: onzeserver-statistiek.php:64

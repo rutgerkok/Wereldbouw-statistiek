@@ -1,8 +1,8 @@
-# POT file for Onzeserver-Statistiek
+# POT file for onzeserver-statistiek
 msgid ""
 msgstr ""
-"Project-Id-Version: Onzeserver-Statistiek\n"
-"POT-Creation-Date: 2026-12-22 21:19+0100\n"
+"Project-Id-Version: onzeserver-statistiek\n"
+"POT-Creation-Date: 2026-12-22 21:26+0100\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -31,9 +31,12 @@ msgstr "Geen statistieken beschikbaar."
 msgid "Choose a valid start month and end month."
 msgstr "Kies een geldige start- en eindmaand."
 
+msgid "Choose a valid start year and end year."
+msgstr "Kies een geldig start- en eindjaar."
+
 #: onzeserver-statistiek.php:33
 msgid "Loading statistics…"
-msgstr "Statistieken laden..."
+msgstr "Statistieken laden…"
 
 #: onzeserver-statistiek.php:34
 msgid "Statistics could not be loaded. Please try again."
@@ -59,9 +62,15 @@ msgstr "Vanaf maand"
 msgid "To month"
 msgstr "T/m maand"
 
+msgid "From year"
+msgstr "Vanaf jaar"
+
+msgid "To year"
+msgstr "T/m jaar"
+
 #: onzeserver-statistiek.php:69
 msgid "Show statistics"
-msgstr "Statistieken toenen"
+msgstr "Statistieken tonen"
 
 #: onzeserver-statistiek.php:73
 msgid "JavaScript is required to display the chart."

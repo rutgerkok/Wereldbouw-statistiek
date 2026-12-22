@@ -24,7 +24,7 @@ function onzeserver_stats_init() {
 function onzeserver_stats_register_assets() {
 	wp_register_style( 'onzeserver-statistiek', plugins_url( 'assets/statistics.css', __FILE__ ), array(), '1.0.1' );
 	wp_register_script( 'onzeserver-chartjs', 'https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js', array(), '4.4.8', true );
-	wp_register_script( 'onzeserver-statistiek', plugins_url( 'assets/statistics.js', __FILE__ ), array( 'onzeserver-chartjs' ), '1.0.0', true );
+	wp_register_script( 'onzeserver-statistiek', plugins_url( 'assets/statistics.js', __FILE__ ), array( 'onzeserver-chartjs' ), '1.0.1', true );
 	wp_localize_script(
 		'onzeserver-statistiek',
 		'onzeserverStats',
@@ -32,7 +32,7 @@ function onzeserver_stats_register_assets() {
 			'ajaxUrl'          => admin_url( 'admin-ajax.php' ),
 			'loading'          => __( 'Loading statistics…', 'onzeserver-statistiek' ),
 			'requestError'     => __( 'Statistics could not be loaded. Please try again.', 'onzeserver-statistiek' ),
-			'invalidRange'     => __( 'Choose a valid start month and end month.', 'onzeserver-statistiek' ),
+			'invalidRange'     => __( 'Choose a valid start year and end year.', 'onzeserver-statistiek' ),
 			'chartUnavailable' => __( 'The chart could not be loaded.', 'onzeserver-statistiek' ),
 			'chartLabel'       => __( 'New players', 'onzeserver-statistiek' ),
 		)
@@ -49,7 +49,8 @@ function onzeserver_stats_new_players_shortcode() {
 		return '<p>' . esc_html__( 'No players have been recorded yet.', 'onzeserver-statistiek' ) . '</p>';
 	}
 
-	$months = onzeserver_stats_new_player_months( $bounds['default_start'], $bounds['default_end'] );
+	$default_year = substr( $bounds['default_end'], 0, 4 );
+	$months = onzeserver_stats_new_player_months( max( $bounds['min'], $default_year . '-01' ), min( $bounds['max'], $default_year . '-12' ) );
 	if ( is_wp_error( $months ) ) {
 		return '<p>' . esc_html__( 'Statistics are currently unavailable.', 'onzeserver-statistiek' ) . '</p>';
 	}
@@ -61,11 +62,19 @@ function onzeserver_stats_new_players_shortcode() {
 	ob_start();
 	?>
 	<section class="onzeserver-stats">
-		<form class="onzeserver-stats__form" hidden>
-			<label for="<?php echo esc_attr( $id . '-start' ); ?>"><?php esc_html_e( 'From month', 'onzeserver-statistiek' ); ?></label>
-			<input id="<?php echo esc_attr( $id . '-start' ); ?>" name="start" type="month" value="<?php echo esc_attr( $bounds['default_start'] ); ?>" min="<?php echo esc_attr( $bounds['min'] ); ?>" max="<?php echo esc_attr( $bounds['max'] ); ?>" required>
-			<label for="<?php echo esc_attr( $id . '-end' ); ?>"><?php esc_html_e( 'To month', 'onzeserver-statistiek' ); ?></label>
-			<input id="<?php echo esc_attr( $id . '-end' ); ?>" name="end" type="month" value="<?php echo esc_attr( $bounds['default_end'] ); ?>" min="<?php echo esc_attr( $bounds['min'] ); ?>" max="<?php echo esc_attr( $bounds['max'] ); ?>" required>
+		<form class="onzeserver-stats__form" data-min-month="<?php echo esc_attr( $bounds['min'] ); ?>" data-max-month="<?php echo esc_attr( $bounds['max'] ); ?>" hidden>
+			<label for="<?php echo esc_attr( $id . '-start' ); ?>"><?php esc_html_e( 'From year', 'onzeserver-statistiek' ); ?></label>
+			<select id="<?php echo esc_attr( $id . '-start' ); ?>" name="start" required>
+				<?php for ( $year = (int) substr( $bounds['min'], 0, 4 ); $year <= (int) substr( $bounds['max'], 0, 4 ); $year++ ) : ?>
+					<option value="<?php echo esc_attr( (string) $year ); ?>"<?php selected( (string) $year, $default_year ); ?>><?php echo esc_html( (string) $year ); ?></option>
+				<?php endfor; ?>
+			</select>
+			<label for="<?php echo esc_attr( $id . '-end' ); ?>"><?php esc_html_e( 'To year', 'onzeserver-statistiek' ); ?></label>
+			<select id="<?php echo esc_attr( $id . '-end' ); ?>" name="end" required>
+				<?php for ( $year = (int) substr( $bounds['min'], 0, 4 ); $year <= (int) substr( $bounds['max'], 0, 4 ); $year++ ) : ?>
+					<option value="<?php echo esc_attr( (string) $year ); ?>"<?php selected( (string) $year, $default_year ); ?>><?php echo esc_html( (string) $year ); ?></option>
+				<?php endfor; ?>
+			</select>
 			<button type="submit"><?php esc_html_e( 'Show statistics', 'onzeserver-statistiek' ); ?></button>
 		</form>
 		<p class="onzeserver-stats__status" role="status" aria-live="polite"></p>

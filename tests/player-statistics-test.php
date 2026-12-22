@@ -70,6 +70,7 @@ function esc_html__( $text, $domain = null ) { return esc_html( $text ); }
 function esc_html_e( $text, $domain = null ) { echo esc_html( $text ); }
 function esc_html( $text ) { return htmlspecialchars( $text, ENT_QUOTES, 'UTF-8' ); }
 function esc_attr( $text ) { return esc_html( $text ); }
+function selected( $value, $current ) { if ( $value === $current ) { echo ' selected="selected"'; } }
 function is_wp_error( $value ) { return $value instanceof WP_Error; }
 function add_shortcode( $name, $callback ) { $GLOBALS['shortcodes'][ $name ] = $callback; }
 function add_action( $name, $callback ) { $GLOBALS['actions'][ $name ] = $callback; }
@@ -132,7 +133,11 @@ expect( '2023-12' === $bounds['min'] && $bounds['max'] >= '2024-04', 'Bounds mus
 expect( 12 === count( onzeserver_stats_new_player_months( $bounds['default_start'], $bounds['default_end'] ) ), 'Default range must contain 12 months.' );
 $html1 = onzeserver_stats_new_players_shortcode();
 $html2 = onzeserver_stats_new_players_shortcode();
-expect( false !== strpos( $html1, '<table class="onzeserver-stats__accessible-data">' ) && false !== strpos( $html1, 'type="month"' ), 'Shortcode must retain accessible data and range controls.' );
+expect( false !== strpos( $html1, '<table class="onzeserver-stats__accessible-data">' ) && 2 === substr_count( $html1, '<select ' ), 'Shortcode must retain accessible data and provide two year selectors.' );
+expect( false !== strpos( $html1, 'data-min-month="' . $bounds['min'] . '"' ) && false !== strpos( $html1, 'data-max-month="' . $bounds['max'] . '"' ), 'Selectors must expose the available month bounds.' );
+expect( 2 === substr_count( $html1, 'value="' . substr( $bounds['min'], 0, 4 ) . '"' ) && 2 === substr_count( $html1, 'value="' . substr( $bounds['max'], 0, 4 ) . '"' ), 'Both selectors must include the first and last available years.' );
+expect( 2 === substr_count( $html1, 'value="' . substr( $bounds['default_end'], 0, 4 ) . '" selected="selected"' ), 'Both selectors must initially select the current year.' );
+expect( $wpdb->prepared_values === array( max( $bounds['min'], substr( $bounds['default_end'], 0, 4 ) . '-01' ) . '-01 00:00:00', ( new DateTimeImmutable( min( $bounds['max'], substr( $bounds['default_end'], 0, 4 ) . '-12' ) . '-01' ) )->modify( '+1 month' )->format( 'Y-m-d H:i:s' ) ), 'Initial chart must match the selected year and available bounds.' );
 expect( false !== strpos( $html1, '<noscript>' ), 'A message must be shown when JavaScript is unavailable.' );
 expect( false !== strpos( $html1, 'onzeserver-stats-1-start' ) && false !== strpos( $html2, 'onzeserver-stats-2-start' ), 'Multiple shortcodes need independent IDs.' );
 $response = ajax( '2024-01', '2024-03' );
