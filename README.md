@@ -8,6 +8,7 @@ Chart.js is loaded from jsDelivr on pages containing the shortcode. Visitors' br
 
 Run the standalone checks with `php tests/player-statistics-test.php` and `node tests/statistics-test.js`. They use test doubles rather than the live WordPress installation or Minecraft database.
 
+The code was mostly generated with the help of Github Copilot, with me making manual changes to the code.
 
 ## Available shortcodes
 

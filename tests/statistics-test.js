@@ -46,7 +46,8 @@ function run(widgets, chart, fetch) {
 		document, window: { Chart: chart }, fetch, URLSearchParams, console,
 		onzeserverStats: {
 			ajaxUrl: '/ajax', loading: 'loading', requestError: 'request error',
-			invalidRange: 'invalid range', chartUnavailable: 'chart unavailable', chartLabel: 'new players'
+			invalidRange: 'invalid range', chartUnavailable: 'chart unavailable',
+			chartLabel: 'Nieuwe spelers', monthLabel: 'Maand'
 		}
 	});
 }
@@ -92,11 +93,31 @@ async function main() {
 	const third = widget();
 	let created;
 	class Chart {
-		constructor(canvas, options) { created = this; this.data = options.data; }
+		constructor(canvas, options) { created = this; this.data = options.data; this.options = options.options; }
 		update() { this.updated = true; }
 	}
 	run([third], Chart, fetch);
 	assert.equal(third.chart.hidden, false);
+	assert.equal(created.options.plugins.legend.display, false);
+	assert.equal(created.options.scales.x.title.display, true);
+	assert.equal(created.options.scales.x.title.text, 'Maand');
+	assert.equal(created.options.scales.y.title.display, true);
+	assert.equal(created.options.scales.y.title.text, 'Nieuwe spelers');
+	for (const axis of ['x', 'y']) {
+		assert.equal(created.options.scales[axis].grid.display, true);
+		assert.equal(created.options.scales[axis].grid.drawOnChartArea, false);
+		assert.equal(created.options.scales[axis].grid.drawTicks, true);
+		assert.equal(created.options.scales[axis].grid.tickColor, '#000000');
+	}
+	assert.equal(created.options.scales.x.border.display, true);
+	assert.equal(created.options.scales.x.border.color, '#000000');
+	assert.equal(created.options.scales.y.border.display, true);
+	assert.equal(created.options.scales.y.border.color, '#000000');
+	assert.equal(created.options.scales.x.ticks.color, '#000000');
+	assert.equal(created.options.scales.x.title.color, '#000000');
+	assert.equal(created.options.scales.y.ticks.color, '#000000');
+	assert.equal(created.options.scales.y.title.color, '#000000');
+	assert.equal(created.data.datasets[0].pointStyle, 'rect');
 	await third.form.submit({ preventDefault() {} });
 	assert.equal(created.updated, true);
 	assert.equal(created.data.datasets[0].data[1], 3);
