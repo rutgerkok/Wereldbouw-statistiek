@@ -1,0 +1,17 @@
+{
+	"name": "rutgerkok/wereldbouw-statistiek",
+	"description": "WordPress plugin for publishing aggregate Minecraft statistics.",
+	"type": "wordpress-plugin",
+	"require-dev": {
+		"phpunit/phpunit": "^10.5"
+	},
+	"scripts": {
+		"test": "phpunit"
+	},
+	"config": {
+		"platform": {
+			"php": "8.1.0"
+		},
+		"sort-packages": true
+	}
+}

@@ -29,7 +29,7 @@
                     data: {
                         labels: months.map((item) => item.month),
                         datasets: [{
-                            label: onzeserverStats.chartLabel,
+                            label: section.dataset.chartLabel,
                             data: months.map((item) => item.count),
                             borderColor: '#000000',
 							borderWidth: 2,
@@ -54,7 +54,7 @@
                                 grid: { display: true, drawOnChartArea: false, drawTicks: true, tickColor: '#000000' },
                                 border: { display: true, color: '#000000' },
                                 ticks: { precision: 0, color: '#000000' },
-                                title: { display: true, text: onzeserverStats.chartLabel, color: '#000000' }
+                                title: { display: true, text: section.dataset.chartLabel, color: '#000000' }
                             }
                         }
                     }
@@ -104,7 +104,7 @@
                     method: 'POST',
                     credentials: 'same-origin',
                     headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
-                    body: new URLSearchParams({ action: 'onzeserver_new_players', start: start, end: end })
+                    body: new URLSearchParams({ action: section.dataset.action, start: start, end: end })
                 });
                 const result = await response.json();
                 if (currentRequest !== requestNumber) {

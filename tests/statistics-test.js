@@ -14,7 +14,7 @@ class Element {
 	replaceChildren(fragment) { this.children = fragment.children; }
 }
 
-function widget() {
+function widget(action = 'onzeserver_new_players', chartLabel = 'Nieuwe spelers') {
 	const form = new Element();
 	form.elements = { start: { value: '2024' }, end: { value: '2024' } };
 	form.dataset = { minMonth: '2023-12', maxMonth: '2026-03' };
@@ -33,7 +33,7 @@ function widget() {
 		'.onzeserver-stats__chart': chart,
 		'tbody': body
 	};
-	return { form, status, error, chart, body, querySelector: (selector) => elements[selector] };
+	return { form, status, error, chart, body, dataset: { action, chartLabel }, querySelector: (selector) => elements[selector] };
 }
 
 function run(widgets, chart, fetch) {
@@ -121,6 +121,24 @@ async function main() {
 	await third.form.submit({ preventDefault() {} });
 	assert.equal(created.updated, true);
 	assert.equal(created.data.datasets[0].data[1], 3);
+
+	const active = widget('onzeserver_active_players', 'Actieve spelers');
+	const hours = widget('onzeserver_playtime_hours', 'Speeltijd (uren)');
+	const charts = [];
+	class MultiChart {
+		constructor(canvas, options) { this.data = options.data; this.options = options.options; charts.push(this); }
+		update() {}
+	}
+	run([active, hours], MultiChart, fetch);
+	assert.equal(charts[0].options.scales.y.title.text, 'Actieve spelers');
+	assert.equal(charts[1].options.scales.y.title.text, 'Speeltijd (uren)');
+	assert.equal(charts[0].data.datasets[0].label, 'Actieve spelers');
+	assert.equal(charts[1].data.datasets[0].label, 'Speeltijd (uren)');
+	await active.form.submit({ preventDefault() {} });
+	assert.equal(requests[requests.length - 1].get('action'), 'onzeserver_active_players');
+	assert.equal(hours.body.children.length, 0, 'Another metric must remain unchanged');
+	await hours.form.submit({ preventDefault() {} });
+	assert.equal(requests[requests.length - 1].get('action'), 'onzeserver_playtime_hours');
 
 	const racing = widget();
 	const pending = [];

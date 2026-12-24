@@ -4,6 +4,7 @@
  * Plugin Name: OnzeServer Statistiek
  * Description: Publishes aggregate statistics from the Minecraft server.
  * Version: 1.0.0
+ * Requires PHP: 8.1
  * Text Domain: onzeserver-statistiek
  */
 
@@ -14,9 +15,15 @@ if (! defined('ABSPATH')) {
 require_once __DIR__ . '/includes/player-statistics.php';
 
 add_shortcode('onzeserver_new_players', 'onzeserver_stats_new_players_shortcode');
+add_shortcode('onzeserver_active_players', 'onzeserver_stats_active_players_shortcode');
+add_shortcode('onzeserver_playtime_hours', 'onzeserver_stats_playtime_hours_shortcode');
 add_action('init', 'onzeserver_stats_init');
 add_action('wp_ajax_onzeserver_new_players', 'onzeserver_stats_new_players_ajax');
 add_action('wp_ajax_nopriv_onzeserver_new_players', 'onzeserver_stats_new_players_ajax');
+add_action('wp_ajax_onzeserver_active_players', 'onzeserver_stats_active_players_ajax');
+add_action('wp_ajax_nopriv_onzeserver_active_players', 'onzeserver_stats_active_players_ajax');
+add_action('wp_ajax_onzeserver_playtime_hours', 'onzeserver_stats_playtime_hours_ajax');
+add_action('wp_ajax_nopriv_onzeserver_playtime_hours', 'onzeserver_stats_playtime_hours_ajax');
 
 function onzeserver_stats_init()
 {
@@ -27,7 +34,7 @@ function onzeserver_stats_register_assets()
 {
 	wp_register_style('onzeserver-statistiek', plugins_url('assets/statistics.css', __FILE__), array(), '1.0.1');
 	wp_register_script('onzeserver-chartjs', 'https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js', array(), '4.4.8', true);
-	wp_register_script('onzeserver-statistiek', plugins_url('assets/statistics.js', __FILE__), array('onzeserver-chartjs'), '1.0.5', true);
+	wp_register_script('onzeserver-statistiek', plugins_url('assets/statistics.js', __FILE__), array('onzeserver-chartjs'), '1.0.6', true);
 	wp_localize_script(
 		'onzeserver-statistiek',
 		'onzeserverStats',
@@ -46,17 +53,77 @@ add_action('wp_enqueue_scripts', 'onzeserver_stats_register_assets');
 
 function onzeserver_stats_new_players_shortcode()
 {
-	$bounds = onzeserver_stats_player_month_bounds();
+	return onzeserver_stats_render_chart(
+		'onzeserver_stats_player_login_month_bounds',
+		'onzeserver_stats_new_player_months',
+		'onzeserver_new_players',
+		__('New players', 'onzeserver-statistiek'),
+		__('New players per month', 'onzeserver-statistiek'),
+		__('No players have been recorded yet.', 'onzeserver-statistiek')
+	);
+}
+
+/**
+ * Get monthly active player counts.
+ *
+ * @param string $start The start month.
+ * @param string $end The end month.
+ * @return array|WP_Error The monthly counts or an error.
+ */
+function onzeserver_stats_active_player_months(string $start, string $end): array | WP_Error
+{
+	return onzeserver_stats_playtime_months($start, $end, OnzeServer_Stats_Playtime_Metric::Players);
+}
+
+/**
+ * Get monthly playtime in hours.
+ *
+ * @param string $start The start month.
+ * @param string $end The end month.
+ * @return array|WP_Error The monthly hours or an error.
+ */
+function onzeserver_stats_playtime_hour_months(string $start, string $end): array | WP_Error
+{
+	return onzeserver_stats_playtime_months($start, $end, OnzeServer_Stats_Playtime_Metric::Hours);
+}
+
+function onzeserver_stats_active_players_shortcode()
+{
+	return onzeserver_stats_render_chart(
+		'onzeserver_stats_playtime_month_bounds',
+		'onzeserver_stats_active_player_months',
+		'onzeserver_active_players',
+		__('Active players', 'onzeserver-statistiek'),
+		__('Active players per month', 'onzeserver-statistiek'),
+		__('No playtime has been recorded yet.', 'onzeserver-statistiek')
+	);
+}
+
+function onzeserver_stats_playtime_hours_shortcode()
+{
+	return onzeserver_stats_render_chart(
+		'onzeserver_stats_playtime_month_bounds',
+		'onzeserver_stats_playtime_hour_months',
+		'onzeserver_playtime_hours',
+		__('Playtime (hours)', 'onzeserver-statistiek'),
+		__('Playtime hours per month', 'onzeserver-statistiek'),
+		__('No playtime has been recorded yet.', 'onzeserver-statistiek')
+	);
+}
+
+function onzeserver_stats_render_chart(callable $get_bounds, callable $get_months, string $action, string $label, string $caption, string $empty_message)
+{
+	$bounds = $get_bounds();
 	if (is_wp_error($bounds)) {
 		return '<p>' . esc_html__('Statistics are currently unavailable.', 'onzeserver-statistiek') . '</p>';
 	}
 	if (null === $bounds) {
-		return '<p>' . esc_html__('No players have been recorded yet.', 'onzeserver-statistiek') . '</p>';
+		return '<p>' . esc_html($empty_message) . '</p>';
 	}
 
 	$displayed_end_year = substr($bounds['default_end'], 0, 4);
 	$displayed_start_year = substr($bounds['default_start'], 0, 4);
-	$months = onzeserver_stats_new_player_months(max($bounds['min'], $displayed_start_year . '-01'), min($bounds['max'], $displayed_end_year . '-12'));
+	$months = $get_months(max($bounds['min'], $displayed_start_year . '-01'), min($bounds['max'], $displayed_end_year . '-12'));
 	if (is_wp_error($months)) {
 		return '<p>' . esc_html__('Statistics are currently unavailable.', 'onzeserver-statistiek') . '</p>';
 	}
@@ -67,7 +134,7 @@ function onzeserver_stats_new_players_shortcode()
 
 	ob_start();
 ?>
-	<section class="onzeserver-stats">
+	<section class="onzeserver-stats" data-action="<?php echo esc_attr($action); ?>" data-chart-label="<?php echo esc_attr($label); ?>">
 		<form class="onzeserver-stats__form" data-min-month="<?php echo esc_attr($bounds['min']); ?>" data-max-month="<?php echo esc_attr($bounds['max']); ?>" hidden>
 			<label for="<?php echo esc_attr($id . '-start'); ?>"><?php esc_html_e('From year', 'onzeserver-statistiek'); ?></label>
 			<select id="<?php echo esc_attr($id . '-start'); ?>" name="start" required>
@@ -90,11 +157,11 @@ function onzeserver_stats_new_players_shortcode()
 		</noscript>
 		<div class="onzeserver-stats__chart" hidden><canvas aria-hidden="true"></canvas></div>
 		<table class="onzeserver-stats__accessible-data">
-			<caption><?php esc_html_e('New players per month', 'onzeserver-statistiek'); ?></caption>
+			<caption><?php echo esc_html($caption); ?></caption>
 			<thead>
 				<tr>
 					<th scope="col"><?php esc_html_e('Month', 'onzeserver-statistiek'); ?></th>
-					<th scope="col"><?php esc_html_e('New players', 'onzeserver-statistiek'); ?></th>
+					<th scope="col"><?php echo esc_html($label); ?></th>
 				</tr>
 			</thead>
 			<tbody>
@@ -113,13 +180,28 @@ function onzeserver_stats_new_players_shortcode()
 
 function onzeserver_stats_new_players_ajax()
 {
+	onzeserver_stats_chart_ajax('onzeserver_stats_player_login_month_bounds', 'onzeserver_stats_new_player_months');
+}
+
+function onzeserver_stats_active_players_ajax()
+{
+	onzeserver_stats_chart_ajax('onzeserver_stats_playtime_month_bounds', 'onzeserver_stats_active_player_months');
+}
+
+function onzeserver_stats_playtime_hours_ajax()
+{
+	onzeserver_stats_chart_ajax('onzeserver_stats_playtime_month_bounds', 'onzeserver_stats_playtime_hour_months');
+}
+
+function onzeserver_stats_chart_ajax(callable $get_bounds, callable $get_months)
+{
 	$start = isset($_POST['start']) && is_string($_POST['start']) ? wp_unslash($_POST['start']) : '';
 	$end   = isset($_POST['end']) && is_string($_POST['end']) ? wp_unslash($_POST['end']) : '';
 	if (!onzeserver_stats_valid_month_range($start, $end)) {
 		wp_send_json_error(array('message' => __('Choose a valid start month and end month.', 'onzeserver-statistiek')), 400);
 	}
 
-	$bounds = onzeserver_stats_player_month_bounds();
+	$bounds = $get_bounds();
 	if (is_wp_error($bounds)) {
 		wp_send_json_error(array('message' => __('Statistics are currently unavailable.', 'onzeserver-statistiek')), 500);
 	}
@@ -127,7 +209,7 @@ function onzeserver_stats_new_players_ajax()
 		wp_send_json_error(array('message' => __('The selected months are outside the available range.', 'onzeserver-statistiek')), 400);
 	}
 
-	$months = onzeserver_stats_new_player_months($start, $end);
+	$months = $get_months($start, $end);
 	if (is_wp_error($months)) {
 		wp_send_json_error(array('message' => __('Statistics are currently unavailable.', 'onzeserver-statistiek')), 500);
 	}

@@ -81,6 +81,21 @@ msgstr ""
 msgid "New players"
 msgstr ""
 
+msgid "Active players"
+msgstr ""
+
+msgid "Active players per month"
+msgstr ""
+
+msgid "Playtime (hours)"
+msgstr ""
+
+msgid "Playtime hours per month"
+msgstr ""
+
+msgid "No playtime has been recorded yet."
+msgstr ""
+
 #: onzeserver-statistiek.php:44
 msgid ""
 "No players have been "

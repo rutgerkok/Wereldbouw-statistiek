@@ -1,0 +1,1 @@
+Make sure all code has type hints, and all functions have PHPDocs.

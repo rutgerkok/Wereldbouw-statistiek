@@ -50,6 +50,21 @@ msgstr "De grafiek kon niet geladen worden."
 msgid "New players"
 msgstr "Nieuwe spelers"
 
+msgid "Active players"
+msgstr "Actieve spelers"
+
+msgid "Active players per month"
+msgstr "Actieve spelers per maand"
+
+msgid "Playtime (hours)"
+msgstr "Speeltijd (uren)"
+
+msgid "Playtime hours per month"
+msgstr "Speeltijd in uren per maand"
+
+msgid "No playtime has been recorded yet."
+msgstr "Nog geen speeltijd geregistreerd."
+
 #: onzeserver-statistiek.php:49
 msgid "No players have been recorded yet."
 msgstr "Nog geen spelers gevonden."
