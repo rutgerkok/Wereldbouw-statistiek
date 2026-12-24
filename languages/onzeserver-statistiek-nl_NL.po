@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: onzeserver-statistiek\n"
-"POT-Creation-Date: 2026-12-22 21:26+0100\n"
+"POT-Creation-Date: 2026-12-24 16:04+0100\n"
 "PO-Revision-Date: \n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -20,85 +20,112 @@ msgstr ""
 "X-Generator: Poedit 3.9\n"
 "X-Poedit-SearchPath-0: .\n"
 
-#: includes/player-statistics.php:18 includes/player-statistics.php:35
-#: onzeserver-statistiek.php:46 onzeserver-statistiek.php:54
-#: onzeserver-statistiek.php:98 onzeserver-statistiek.php:106
+#: includes/player-statistics.php:40 includes/player-statistics.php:103
+#: onzeserver-statistiek.php:138 onzeserver-statistiek.php:148
+#: onzeserver-statistiek.php:236 onzeserver-statistiek.php:244
 msgid "Statistics are currently unavailable."
 msgstr "Geen statistieken beschikbaar."
 
-#: includes/player-statistics.php:53 onzeserver-statistiek.php:35
-#: onzeserver-statistiek.php:93
+#: includes/player-statistics.php:122 includes/player-statistics.php:168
+#: includes/player-statistics.php:218 onzeserver-statistiek.php:231
 msgid "Choose a valid start month and end month."
 msgstr "Kies een geldige start- en eindmaand."
 
-msgid "Choose a valid start year and end year."
-msgstr "Kies een geldig start- en eindjaar."
-
-#: onzeserver-statistiek.php:33
+#: onzeserver-statistiek.php:46
 msgid "Loading statistics…"
 msgstr "Statistieken laden…"
 
-#: onzeserver-statistiek.php:34
+#: onzeserver-statistiek.php:47
 msgid "Statistics could not be loaded. Please try again."
 msgstr "Statistieken konden niet geladen worden. Probeer het opnieuw."
 
-#: onzeserver-statistiek.php:36
+#: onzeserver-statistiek.php:48
+msgid "Choose a valid start year and end year."
+msgstr "Kies een geldig start- en eindjaar."
+
+#: onzeserver-statistiek.php:49
 msgid "The chart could not be loaded."
 msgstr "De grafiek kon niet geladen worden."
 
-#: onzeserver-statistiek.php:37 onzeserver-statistiek.php:77
+#: onzeserver-statistiek.php:50 onzeserver-statistiek.php:63
 msgid "New players"
 msgstr "Nieuwe spelers"
 
-msgid "Active players"
-msgstr "Actieve spelers"
-
-msgid "Active players per month"
-msgstr "Actieve spelers per maand"
-
-msgid "Playtime (hours)"
-msgstr "Speeltijd (uren)"
-
-msgid "Playtime hours per month"
-msgstr "Speeltijd in uren per maand"
-
-msgid "No playtime has been recorded yet."
-msgstr "Nog geen speeltijd geregistreerd."
-
-#: onzeserver-statistiek.php:49
-msgid "No players have been recorded yet."
-msgstr "Nog geen spelers gevonden."
-
-#: onzeserver-statistiek.php:65
-msgid "From month"
-msgstr "Vanaf maand"
-
-#: onzeserver-statistiek.php:67
-msgid "To month"
-msgstr "T/m maand"
-
-msgid "From year"
-msgstr "Vanaf jaar"
-
-msgid "To year"
-msgstr "T/m jaar"
-
-#: onzeserver-statistiek.php:69
-msgid "Show statistics"
-msgstr "Statistieken tonen"
-
-#: onzeserver-statistiek.php:73
-msgid "JavaScript is required to display the chart."
-msgstr "JavaScript is vereist om de grafiek weer te geven."
-
-#: onzeserver-statistiek.php:76
-msgid "New players per month"
-msgstr "Nieuwe spelers per maand"
-
-#: onzeserver-statistiek.php:77
+#: onzeserver-statistiek.php:51 onzeserver-statistiek.php:183
 msgid "Month"
 msgstr "Maand"
 
-#: onzeserver-statistiek.php:101
+#: onzeserver-statistiek.php:64
+msgid "New players per month"
+msgstr "Nieuwe spelers per maand"
+
+#: onzeserver-statistiek.php:65
+msgid "No players have been recorded yet."
+msgstr "Nog geen spelers gevonden."
+
+#: onzeserver-statistiek.php:99
+msgid "Unique players"
+msgstr "Unieke spelers"
+
+#: onzeserver-statistiek.php:100
+msgid "Unique players per month"
+msgstr "Unieke spelers per maand"
+
+#: onzeserver-statistiek.php:101 onzeserver-statistiek.php:113
+msgid "No playtime has been recorded yet."
+msgstr "Nog geen speeltijd geregistreerd."
+
+#: onzeserver-statistiek.php:111
+msgid "Playtime (hours)"
+msgstr "Speeltijd (uren)"
+
+#: onzeserver-statistiek.php:112
+msgid "Playtime hours per month"
+msgstr "Speeltijd in uren per maand"
+
+#: onzeserver-statistiek.php:128
+msgid "Shop trade (points)"
+msgstr "Totaal handelsvolume (punten)"
+
+#: onzeserver-statistiek.php:129
+msgid "Shop transaction sums per month"
+msgstr "Winkelhandel per maand"
+
+#: onzeserver-statistiek.php:130
+msgid "No shop trade has been recorded yet."
+msgstr "Nog geen winkelhandel geregistreerd."
+
+msgid "Votes"
+msgstr "Stemmen"
+
+msgid "Votes per month"
+msgstr "Stemmen per maand"
+
+msgid "No votes have been recorded yet."
+msgstr "Nog geen stemmen geregistreerd."
+
+#: onzeserver-statistiek.php:159
+msgid "From year"
+msgstr "Vanaf jaar"
+
+#: onzeserver-statistiek.php:165
+msgid "To year"
+msgstr "T/m jaar"
+
+#: onzeserver-statistiek.php:171
+msgid "Show statistics"
+msgstr "Statistieken tonen"
+
+#: onzeserver-statistiek.php:176
+msgid "JavaScript is required to display the chart."
+msgstr "JavaScript is vereist om de grafiek weer te geven."
+
+#: onzeserver-statistiek.php:239
 msgid "The selected months are outside the available range."
 msgstr "De geselecteerde maanden vallen buiten het beschikbare bereik."
+
+#~ msgid "From month"
+#~ msgstr "Vanaf maand"
+
+#~ msgid "To month"
+#~ msgstr "T/m maand"

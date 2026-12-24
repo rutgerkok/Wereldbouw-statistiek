@@ -12,7 +12,7 @@ final class PlaytimeStatisticsTest extends StatisticsTestCase
 	 */
 	public function testRegistersBothPlaytimeShortcodesAndAjaxHooks(): void
 	{
-		foreach (array('onzeserver_active_players', 'onzeserver_playtime_hours') as $action) {
+		foreach (array('onzeserver_unique_players', 'onzeserver_playtime_hours') as $action) {
 			self::assertArrayHasKey($action, $GLOBALS['shortcodes']);
 			self::assertArrayHasKey('wp_ajax_' . $action, $GLOBALS['actions']);
 			self::assertArrayHasKey('wp_ajax_nopriv_' . $action, $GLOBALS['actions']);
@@ -138,9 +138,9 @@ final class PlaytimeStatisticsTest extends StatisticsTestCase
 		$active_html = onzeserver_stats_active_players_shortcode();
 		$hours_html = onzeserver_stats_playtime_hours_shortcode();
 
-		self::assertStringContainsString('data-action="onzeserver_active_players"', $active_html);
-		self::assertStringContainsString('data-chart-label="Active players"', $active_html);
-		self::assertStringContainsString('Active players per month', $active_html);
+		self::assertStringContainsString('data-action="onzeserver_unique_players"', $active_html);
+		self::assertStringContainsString('data-chart-label="Unique players"', $active_html);
+		self::assertStringContainsString('Unique players per month', $active_html);
 		self::assertStringContainsString('data-action="onzeserver_playtime_hours"', $hours_html);
 		self::assertStringContainsString('data-chart-label="Playtime (hours)"', $hours_html);
 		self::assertStringContainsString('Playtime hours per month', $hours_html);

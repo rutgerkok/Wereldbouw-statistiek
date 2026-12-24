@@ -69,6 +69,44 @@ function onzeserver_stats_playtime_month_bounds(): array | WP_Error | null
 }
 
 /**
+ * Get the available month bounds for non-admin shop receipts.
+ *
+ * @return array|WP_Error|null The bounds, an error, or null if no receipts exist.
+ */
+function onzeserver_stats_shop_month_bounds(): array | WP_Error | null
+{
+	global $wpdb;
+	$row = $wpdb->get_row('SELECT MIN(receipt_datestamp) AS first_date, MAX(receipt_datestamp) AS last_date FROM `onzeserver_shop_receipts` WHERE receipt_admin_shop = 0', ARRAY_A);
+	if ('' !== $wpdb->last_error || null === $row) {
+		return onzeserver_stats_database_error();
+	}
+	if (null === $row['first_date'] && null === $row['last_date']) {
+		return null;
+	}
+
+	return onzeserver_stats_month_bounds($row['first_date'], $row['last_date']);
+}
+
+/**
+ * Get the available month bounds for votes.
+ *
+ * @return array|WP_Error|null The bounds, an error, or null if no votes exist.
+ */
+function onzeserver_stats_vote_month_bounds(): array | WP_Error | null
+{
+	global $wpdb;
+	$row = $wpdb->get_row('SELECT MIN(vote_timestamp) AS first_date, MAX(vote_timestamp) AS last_date FROM `onzeserver_votes`', ARRAY_A);
+	if ('' !== $wpdb->last_error || null === $row) {
+		return onzeserver_stats_database_error();
+	}
+	if (null === $row['first_date'] && null === $row['last_date']) {
+		return null;
+	}
+
+	return onzeserver_stats_month_bounds($row['first_date'], $row['last_date']);
+}
+
+/**
  * Get the bounds of a date range in months.
  *
  * @param string $first_date The first date. Format: YYYY-MM(rest of date is ignored).
@@ -130,6 +168,105 @@ function onzeserver_stats_new_player_months(string $start, string $end): array |
 		$months[] = array(
 			'month' => $key,
 			'count' => isset($counts[$key]) ? $counts[$key] : 0,
+		);
+	}
+	return $months;
+}
+
+/**
+ * Get the total votes cast in each month of a range.
+ *
+ * @param string $start The start month, in YYYY-MM format.
+ * @param string $end The end month, in YYYY-MM format.
+ * @return array|WP_Error Monthly counts including zero months, or an error.
+ */
+function onzeserver_stats_vote_months(string $start, string $end): array | WP_Error
+{
+	global $wpdb;
+	if (! onzeserver_stats_valid_month_range($start, $end)) {
+		return new WP_Error('onzeserver_stats_invalid_range', __('Choose a valid start month and end month.', 'onzeserver-statistiek'));
+	}
+
+	$first = new DateTimeImmutable($start . '-01', new DateTimeZone('Europe/Amsterdam'));
+	$after = (new DateTimeImmutable($end . '-01', new DateTimeZone('Europe/Amsterdam')))->modify('+1 month');
+	$sql = $wpdb->prepare(
+		'SELECT YEAR(vote_timestamp) AS vote_year, MONTH(vote_timestamp) AS vote_month, COUNT(*) AS vote_count
+		FROM `onzeserver_votes`
+		WHERE vote_timestamp >= %s AND vote_timestamp < %s
+		GROUP BY YEAR(vote_timestamp), MONTH(vote_timestamp)
+		ORDER BY vote_year, vote_month',
+		$first->format('Y-m-d H:i:s'),
+		$after->format('Y-m-d H:i:s')
+	);
+	$rows = $wpdb->get_results($sql, ARRAY_A);
+	if ('' !== $wpdb->last_error || null === $rows) {
+		return onzeserver_stats_database_error();
+	}
+
+	$counts = array();
+	foreach ($rows as $row) {
+		$key = sprintf('%04d-%02d', $row['vote_year'], $row['vote_month']);
+		$counts[$key] = (int) $row['vote_count'];
+	}
+	$months = array();
+	for ($month = $first; $month < $after; $month = $month->modify('+1 month')) {
+		$key = $month->format('Y-m');
+		if (!isset($counts[$key])) {
+			continue;
+		}
+		$months[] = array(
+			'month' => $key,
+			'count' => $counts[$key] ?? 0,
+		);
+	}
+	return $months;
+}
+
+/**
+ * Get rounded monthly points traded in non-admin shops.
+ *
+ * @param string $start The start month, in YYYY-MM format.
+ * @param string $end The end month, in YYYY-MM format.
+ * @return array|WP_Error Monthly totals for months with non-admin receipts, or an error.
+ */
+function onzeserver_stats_shop_trade_months(string $start, string $end): array | WP_Error
+{
+	global $wpdb;
+	if (! onzeserver_stats_valid_month_range($start, $end)) {
+		return new WP_Error('onzeserver_stats_invalid_range', __('Choose a valid start month and end month.', 'onzeserver-statistiek'));
+	}
+
+	$first = new DateTimeImmutable($start . '-01', new DateTimeZone('Europe/Amsterdam'));
+	$after = (new DateTimeImmutable($end . '-01', new DateTimeZone('Europe/Amsterdam')))->modify('+1 month');
+	$sql = $wpdb->prepare(
+		'SELECT YEAR(receipt_datestamp) AS receipt_year, MONTH(receipt_datestamp) AS receipt_month,
+			SUM(receipt_total_price) AS total_points
+		FROM `onzeserver_shop_receipts`
+		WHERE receipt_admin_shop = 0 AND receipt_datestamp >= %s AND receipt_datestamp < %s
+		GROUP BY YEAR(receipt_datestamp), MONTH(receipt_datestamp)
+		ORDER BY receipt_year, receipt_month',
+		$first->format('Y-m-d H:i:s'),
+		$after->format('Y-m-d H:i:s')
+	);
+	$rows = $wpdb->get_results($sql, ARRAY_A);
+	if ('' !== $wpdb->last_error || null === $rows) {
+		return onzeserver_stats_database_error();
+	}
+
+	$counts = array();
+	foreach ($rows as $row) {
+		$key = sprintf('%04d-%02d', $row['receipt_year'], $row['receipt_month']);
+		$counts[$key] = (int) round((float) $row['total_points']);
+	}
+	$months = array();
+	for ($month = $first; $month < $after; $month = $month->modify('+1 month')) {
+		$key = $month->format('Y-m');
+		if (!isset($counts[$key])) {
+			continue;
+		}
+		$months[] = array(
+			'month' => $key,
+			'count' => $counts[$key] ?? 0,
 		);
 	}
 	return $months;

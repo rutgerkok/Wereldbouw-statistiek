@@ -81,10 +81,10 @@ msgstr ""
 msgid "New players"
 msgstr ""
 
-msgid "Active players"
+msgid "Unique players"
 msgstr ""
 
-msgid "Active players per month"
+msgid "Unique players per month"
 msgstr ""
 
 msgid "Playtime (hours)"
@@ -94,6 +94,24 @@ msgid "Playtime hours per month"
 msgstr ""
 
 msgid "No playtime has been recorded yet."
+msgstr ""
+
+msgid "Shop trade (points)"
+msgstr ""
+
+msgid "Shop transaction sums per month"
+msgstr ""
+
+msgid "No shop trade has been recorded yet."
+msgstr ""
+
+msgid "Votes"
+msgstr ""
+
+msgid "Votes per month"
+msgstr ""
+
+msgid "No votes have been recorded yet."
 msgstr ""
 
 #: onzeserver-statistiek.php:44

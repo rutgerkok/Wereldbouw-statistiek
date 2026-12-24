@@ -122,7 +122,7 @@ async function main() {
 	assert.equal(created.updated, true);
 	assert.equal(created.data.datasets[0].data[1], 3);
 
-	const active = widget('onzeserver_active_players', 'Actieve spelers');
+	const active = widget('onzeserver_unique_players', 'Actieve spelers');
 	const hours = widget('onzeserver_playtime_hours', 'Speeltijd (uren)');
 	const charts = [];
 	class MultiChart {
@@ -135,7 +135,7 @@ async function main() {
 	assert.equal(charts[0].data.datasets[0].label, 'Actieve spelers');
 	assert.equal(charts[1].data.datasets[0].label, 'Speeltijd (uren)');
 	await active.form.submit({ preventDefault() {} });
-	assert.equal(requests[requests.length - 1].get('action'), 'onzeserver_active_players');
+	assert.equal(requests[requests.length - 1].get('action'), 'onzeserver_unique_players');
 	assert.equal(hours.body.children.length, 0, 'Another metric must remain unchanged');
 	await hours.form.submit({ preventDefault() {} });
 	assert.equal(requests[requests.length - 1].get('action'), 'onzeserver_playtime_hours');

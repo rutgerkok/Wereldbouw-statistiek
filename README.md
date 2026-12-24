@@ -13,5 +13,7 @@ The code was mostly generated with the help of Github Copilot, with me making ma
 ## Available shortcodes
 
 * `[onzeserver_new_players]`: the plugin reads aggregate counts from `onzeserver_players.player_first_login`.
-* `[onzeserver_active_players]`: the number of distinct players with positive playtime in each month, from `onzeserver_playtimes`.
+* `[onzeserver_unique_players]`: the number of distinct players with positive playtime in each month, from `onzeserver_playtimes`.
 * `[onzeserver_playtime_hours]`: total monthly playtime from `onzeserver_playtimes`, summed in seconds and rounded to whole hours.
+* `[onzeserver_shop_trades]`: monthly points traded in non-admin shops from `onzeserver_shop_receipts`, including purchases and sales. Monthly totals are rounded to whole points.
+* `[onzeserver_votes]`: total votes cast per month from `onzeserver_votes.vote_timestamp`, including all players and websites.

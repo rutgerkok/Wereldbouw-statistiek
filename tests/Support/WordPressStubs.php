@@ -57,6 +57,12 @@ class Fake_WPDB
 	/** @var list<array{player: string, date: string, seconds: int}> */
 	public array $playtimes = array();
 
+	/** @var list<array{date: string, price: float, admin: bool}> */
+	public array $receipts = array();
+
+	/** @var list<string> */
+	public array $votes = array();
+
 	public bool $fail = false;
 
 	/** @var list<mixed> */
@@ -76,6 +82,28 @@ class Fake_WPDB
 		$this->last_error = $this->fail ? 'simulated failure' : '';
 		if ($this->fail) {
 			return null;
+		}
+		if (str_contains($sql, '`onzeserver_shop_receipts`')) {
+			$dates = array();
+			foreach ($this->receipts as $receipt) {
+				if (str_contains($sql, 'receipt_admin_shop = 0') && $receipt['admin']) {
+					continue;
+				}
+				$dates[] = $receipt['date'];
+			}
+			sort($dates);
+			return array(
+				'first_date' => count($dates) ? reset($dates) : null,
+				'last_date'  => count($dates) ? end($dates) : null,
+			);
+		}
+		if (str_contains($sql, '`onzeserver_votes`')) {
+			$dates = $this->votes;
+			sort($dates);
+			return array(
+				'first_date' => count($dates) ? reset($dates) : null,
+				'last_date'  => count($dates) ? end($dates) : null,
+			);
 		}
 		$is_playtime = str_contains($sql, '`onzeserver_playtimes`');
 		$dates = $is_playtime ? array_column($this->playtimes, 'date') : $this->logins;
@@ -111,13 +139,51 @@ class Fake_WPDB
 	 *
 	 * @param string $sql The SQL query.
 	 * @param mixed $format The requested result format.
-	 * @return list<array<string, int|string>>|null The aggregate rows, or null on simulated failure.
+	 * @return list<array<string, int|float|string>>|null The aggregate rows, or null on simulated failure.
 	 */
 	public function get_results(string $sql, mixed $format): ?array
 	{
 		$this->last_error = $this->fail ? 'simulated failure' : '';
 		if ($this->fail) {
 			return null;
+		}
+		if (str_contains($sql, '`onzeserver_votes`')) {
+			$counts = array();
+			foreach ($this->votes as $date) {
+				if ($date >= $this->prepared_values[0] && $date < $this->prepared_values[1]) {
+					$month = substr($date, 0, 7);
+					$counts[$month] = ($counts[$month] ?? 0) + 1;
+				}
+			}
+			$rows = array();
+			foreach ($counts as $month => $count) {
+				$rows[] = array(
+					'vote_year'  => substr($month, 0, 4),
+					'vote_month' => substr($month, 5, 2),
+					'vote_count' => $count,
+				);
+			}
+			return $rows;
+		}
+		if (str_contains($sql, '`onzeserver_shop_receipts`')) {
+			$totals = array();
+			foreach ($this->receipts as $receipt) {
+				if ((str_contains($sql, 'receipt_admin_shop = 0') && $receipt['admin']) ||
+					$receipt['date'] < $this->prepared_values[0] || $receipt['date'] >= $this->prepared_values[1]) {
+					continue;
+				}
+				$month = substr($receipt['date'], 0, 7);
+				$totals[$month] = ($totals[$month] ?? 0.0) + $receipt['price'];
+			}
+			$rows = array();
+			foreach ($totals as $month => $total) {
+				$rows[] = array(
+					'receipt_year'  => substr($month, 0, 4),
+					'receipt_month' => substr($month, 5, 2),
+					'total_points'  => $total,
+				);
+			}
+			return $rows;
 		}
 		if (str_contains($sql, '`onzeserver_playtimes`')) {
 			$months = array();
